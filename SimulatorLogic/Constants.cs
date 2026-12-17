@@ -21,7 +21,7 @@ public static class Constants
     public const int DEFAULT_TRIALS_PER_LOOP = 1000000000;
 
     /// <summary>
-    /// The maximum number of trials that can be run in one simultation.
+    /// The maximum number of trials that can be run in one simulation.
     /// </summary>
-    public const long MAX_TRIAL_COUNT = long.MaxValue - 1;
+    public const long MAX_TRIAL_COUNT = long.MaxValue / 2;
 }

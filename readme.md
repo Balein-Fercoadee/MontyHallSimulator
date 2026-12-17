@@ -52,28 +52,32 @@ To use the default number of trials and threads:
 
 This will execute the simulator with the default 100,000 trials on one thread.
 
-It will also print out the help for calling the simulator.
+Use `--help` to see all available options:
+
+```bash
+./MontyHallSimulator --help
+```
 
 To supply the number of trials:
 
-`./MontyHallSimulator <numberOfTrials>`
+`./MontyHallSimulator --trials <numberOfTrials>`
 
 The below example will execute 1,000,000 trials on one thread.
 
 ```bash
-./MontyHallSimulator 1000000
+./MontyHallSimulator --trials 1000000
 ```
 
 To supply the number of trials and threads:
 
-`./MontyHallSimulator <numberOfTrials> <numberOfThreads>`
+`./MontyHallSimulator --trials <numberOfTrials> --threads <numberOfThreads>`
 
-The below example will execute 1,000,000 trials on 6 threads.
+The below example will execute 1,000,000 trials on 6 threads. Note that the largest accepted thread count is three-fourths of the available cores, rounded down.
 
 ```bash
-./MontyHallSimulator 1000000 6
+./MontyHallSimulator --trials 1000000 --threads 6
 ```
 
 ## The Code
 
-The code is split into Console UI, Logic and Tests. It really makes testing the logic possible.
+The code is split into Console UI, Logic and Tests.

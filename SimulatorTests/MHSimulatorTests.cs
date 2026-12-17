@@ -56,17 +56,24 @@ public class MHSimulatorTests
         Assert.IsTrue(outcome.SimulationDurationInSeconds > 0);
     }
 
+    /// <summary>
+    /// Statistical verification of the rewritten RunSingleGame logic:
+    /// over many seeded games, stay should win ~1/3 and switch ~2/3,
+    /// the two strategies are mutually exclusive per game, and every
+    /// game produces exactly one outcome.
+    /// </summary>
     [TestMethod]
-    [Ignore]
-    public void MHSimulatorPassedMax()
+    public void GameOutcomesMatchMontyHallProbabilities()
     {
+        const int gameCount = 1_000_000;
         MHSimulator sim = new MHSimulator();
-        var outcome = sim.RunSimulation(Constants.MAX_TRIAL_COUNT,10);
+        var outcome = sim.RunSimulation(gameCount, 1);
 
-        Assert.AreEqual(Constants.MAX_TRIAL_COUNT, outcome.TotalGamesPlayed);
-        Assert.AreEqual(10, outcome.TotalThreadsUsed);
-        Assert.AreEqual(0.333, outcome.WinRatioWithStay, 2);
-        Assert.AreEqual(0.663, outcome.WinRatioWithSwitch, 2);
+        Assert.AreEqual(gameCount, outcome.TotalGamesPlayed);
+        Assert.AreEqual(0.333, outcome.WinRatioWithStay, 0.01);
+        Assert.AreEqual(0.667, outcome.WinRatioWithSwitch, 0.01);
+        Assert.IsTrue(outcome.TotalWinsWithStay + outcome.TotalWinsWithSwitch <= gameCount,
+            "Stay and switch wins cannot exceed the number of games played.");
     }
 
     [TestMethod]

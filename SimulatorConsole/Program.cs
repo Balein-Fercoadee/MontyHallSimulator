@@ -28,7 +28,7 @@ class Program
 
         Option<int> threadOption = new Option<int>("--threads")
         {
-            Description = $"The number of threads the simulater will use. The largest value accepted is three-fourths the available number of cores, rounded down.",
+            Description = $"The number of threads the simulator will use. The largest value accepted is three-fourths the available number of cores, rounded down.",
             DefaultValueFactory = parseResult => Constants.DEFAULT_THREAD_COUNT,
             HelpName = "numberOfThreads"
         };

@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Reflection.Metadata;
 
 namespace SimulatorLogic;
 
@@ -125,36 +124,36 @@ public class MHSimulator
     {
         MHGameOutcome roundOutcome = new MHGameOutcome();
 
-        // Create the 3 doors and initialize with goats
-        List<MHPrizes> doors = new List<MHPrizes>() { MHPrizes.Goat, MHPrizes.Goat, MHPrizes.Goat };
         // Pick a door to put the car behind.
         int doorWithCar = rng.Next(3);
-        doors[doorWithCar] = MHPrizes.Car;
 
-        // Have the player chose a door
+        // Have the player choose a door.
         int playerDoorChoice = rng.Next(3);
 
+        // The host shows one of the other two doors, which must hide a goat.
+        // If both remaining doors hide goats, either may be shown.
         int shownDoor;
-        // The host shows a door which has a goat and is not the player's door.
-        do
+        if (playerDoorChoice == doorWithCar)
         {
-            shownDoor = rng.Next(3);
-        } while (doors[shownDoor] == MHPrizes.Car | shownDoor == playerDoorChoice);
+            shownDoor = (playerDoorChoice + 1 + rng.Next(2)) % 3;
+        }
+        else
+        {
+            // Exactly one of the other two doors hides the car; show the other one.
+            shownDoor = (playerDoorChoice + doorWithCar) % 3;
+        }
 
-        // if the car is behind the player's initial door then they win!
+        // If the car is behind the player's initial door then they win by staying!
         if (playerDoorChoice == doorWithCar)
             roundOutcome.WinWithStay = true;
 
-        int newPlayerDoorChoice;
-        // Now have player switch their choice
-        // Make sure they don't chose the shown door or the door they already picked
-        do
-        {
-            newPlayerDoorChoice = rng.Next(3);
-        } while (newPlayerDoorChoice == playerDoorChoice | newPlayerDoorChoice == shownDoor);
+        // Now have the player switch to the only door that is neither their
+        // original choice nor the shown door.
+        int newPlayerDoorChoice = 3 - playerDoorChoice - shownDoor;
 
-        // if the car is behind the player's second door then they win!
-        if (newPlayerDoorChoice == doorWithCar)
+        // Switching wins exactly when the player's initial choice was wrong,
+        // because the host's reveal forces the remaining door to hide the car.
+        if (playerDoorChoice != doorWithCar)
             roundOutcome.WinWithSwitch = true;
 
         return roundOutcome;
