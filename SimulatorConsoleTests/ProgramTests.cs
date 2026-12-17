@@ -48,7 +48,7 @@ public class ProgramTests
         InvocationResult result = Invoke("--trials", "1", "--threads", "1");
 
         Assert.AreEqual(0, result.ExitCode);
-        StringAssert.Contains(result.Output, "Running simulation for              1 trials...");
+        StringAssert.Contains(result.Output, "Running simulation for              1 trials on 1 thread(s)...");
         StringAssert.Contains(result.Output, "Simulation complete.");
         StringAssert.Contains(result.Output, "Total number of threads used:");
         StringAssert.Contains(result.Output, "Total number of game simulated:");

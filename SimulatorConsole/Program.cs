@@ -98,7 +98,7 @@ class Program
     {
         PrintHeader();
         Console.WriteLine();
-        Console.WriteLine($"Running simulation for {numberOfTrials,14:N0} trials...");
+        Console.WriteLine($"Running simulation for {numberOfTrials,14:N0} trials on {numberOfThreads} thread(s)...");
 
         MHSimulator simulator = new MHSimulator();
         simulator.SimulationProgress += Simulator_SimulationProgress;
