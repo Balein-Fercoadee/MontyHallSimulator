@@ -55,8 +55,8 @@ public class MHSimulator
         long playerWinsSwitching = 0;
         long playerWinsStayingPat = 0;
 
-        ConcurrentBag<int> playerStays = new ConcurrentBag<int>();
-        ConcurrentBag<int> playerSwitches = new ConcurrentBag<int>();
+        // Guards the merge of each worker's local win counts.
+        object syncRoot = new object();
 
         DateTime startTime = DateTime.UtcNow;
         long tempNumberOfGames = numberOfGames;
@@ -77,27 +77,46 @@ public class MHSimulator
                 tempNumberOfGames -= tempNumberOfGames;
             }
 
-            Parallel.For(0, gamesToExecute, new ParallelOptions() { MaxDegreeOfParallelism = numberOfThreads }, i =>
-            {
-                MHGameOutcome outcome = RunSingleGame(Random);
+            // Each worker accumulates its own win counts, so the hot loop
+            // performs no shared-state updates or allocations.
+            long stayWins = 0;
+            long switchWins = 0;
 
-                if (outcome.WinWithStay)
-                    playerStays.Add(1);
+            Parallel.ForEach(Partitioner.Create(0, gamesToExecute),
+                new ParallelOptions() { MaxDegreeOfParallelism = numberOfThreads },
+                () => new GameWinCounts(),
+                (range, state, local) =>
+                {
+                    for (long i = range.Item1; i < range.Item2; i++)
+                    {
+                        MHGameOutcome outcome = RunSingleGame(Random);
 
-                if (outcome.WinWithSwitch)
-                    playerSwitches.Add(1);
-            });
+                        if (outcome.WinWithStay)
+                            local.StayWins++;
 
-            playerWinsStayingPat += playerStays.Sum();
-            playerWinsSwitching += playerSwitches.Sum();
+                        if (outcome.WinWithSwitch)
+                            local.SwitchWins++;
+                    }
+
+                    return local;
+                },
+                local =>
+                {
+                    lock (syncRoot)
+                    {
+                        stayWins += local.StayWins;
+                        switchWins += local.SwitchWins;
+                    }
+                });
+
+            playerWinsStayingPat += stayWins;
+            playerWinsSwitching += switchWins;
 
             loopsCompleted += 1;
-            long gamesCompleted = 0;
+            long gamesCompleted;
 
             if (tempNumberOfGames > 0)
             {
-                playerStays.Clear();
-                playerSwitches.Clear();
                 gamesCompleted = loopsCompleted * Constants.DEFAULT_TRIALS_PER_LOOP;
             }
             else
@@ -166,5 +185,14 @@ public class MHSimulator
     protected virtual void OnSimulationProgress(SimulationProgressEventArgs e)
     {
         SimulationProgress?.Invoke(this, e);
+    }
+
+    /// <summary>
+    /// Per-worker win counts used to avoid shared-state updates in the simulation loop.
+    /// </summary>
+    private struct GameWinCounts
+    {
+        public long StayWins;
+        public long SwitchWins;
     }
 }
