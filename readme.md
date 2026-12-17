@@ -10,16 +10,16 @@ Run the program, take a look at the code and be prepared to have your intuition 
 
 ## Required Software
 
-* .NET 9.0 SDK (Windows/MacOS/Linux)
+* .NET 10.0 SDK (Windows/MacOS/Linux)
 
 ### Windows/MacOS
-.NET 9.0 SDK can be downloaded from [.NET @ Microsoft](https://dotnet.microsoft.com/en-us/download).
+.NET 10.0 SDK can be downloaded from [.NET @ Microsoft](https://dotnet.microsoft.com/en-us/download).
 
 ### Linux
-.NET 9.0 SDK can be installed using APT:
+.NET 10.0 SDK can be installed using APT:
 
 ```bash
-sudo apt install dotnet-sdk-9.0
+sudo apt install dotnet-sdk-10.0
 ```
 
 ## Optional Software
